@@ -21,17 +21,13 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     <script src="https://cdnjs.cloudflare.com/ajax/libs/waypoints/4.0.1/jquery.waypoints.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/OwlCarousel2/2.3.4/owl.carousel.min.js"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/OwlCarousel2/2.3.4/assets/owl.carousel.min.css" />
-    <script src="https://cdn.jsdelivr.net/npm/emailjs-com@2.6.4/dist/email.min.js"></script>
-    <script type="text/javascript"
-    src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js">
-</script>
-<script type="text/javascript">
-    (function(){
-        emailjs.init({
-            publicKey: "kFbZR_ZhMStIJ4AI5",
-        });
-    })();
-</script>
+    <!-- EmailJS Browser SDK v4: load and initialize only once -->
+    <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+    <script type="text/javascript">
+        (function () {
+            emailjs.init({ publicKey: "kFbZR_ZhMStIJ4AI5" });
+        })();
+    </script>
 
 </head>
 <body>
@@ -399,27 +395,27 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
                 </div>
                 <div class="column right">
                     <div class="text">Message me</div>
-                    <form id="contactForm">
+                    <form id="contactForm" novalidate>
                         <div class="fields">
                             <div class="field name">
-                                <input type="text" id="name" placeholder="Enter Full Name" name="name" required>
+                                <input type="text" id="name" placeholder="Enter Full Name" name="name" autocomplete="name" minlength="2" maxlength="100" required>
                             </div>
                             <div class="field email">
-                                <input type="email" id="email" placeholder="Enter Email" name="email" required>
+                                <input type="email" id="email" placeholder="Enter Email" name="email" autocomplete="email" maxlength="254" required>
                             </div>
                         </div>
                         <div class="field">
-                            <input type="text" id="subject" placeholder="Service Topic" name="subject" required>
+                            <input type="text" id="subject" placeholder="Service Topic" name="subject" minlength="3" maxlength="150" required>
                         </div>
                         <div class="field textarea">
-                            <textarea id="message" cols="30" rows="10" placeholder="Describe Project..." name="message" required></textarea>
+                            <textarea id="message" cols="30" rows="10" placeholder="Describe Project..." name="message" minlength="10" maxlength="5000" required></textarea>
                         </div>
                         <div class="button">
                             <button type="submit">Send Message <i class="fas fa-paper-plane"></i></button>
                         </div>
                     </form> <br>
                     <!-- Success Message with Animation -->
-                    <p id="successMessage"></p>
+                    <p id="successMessage" class="form-feedback" role="status" aria-live="polite" aria-atomic="true"></p>
                 </div>
                 
             </div>
@@ -439,38 +435,86 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     <script src="./script.js" async></script>
     <!-- External Javascript File end-->
    
-    <script src="https://cdn.emailjs.com/dist/email.min.js"></script> 
-    <script>
-        // EmailJS ইন্সট্যান্স ইনিশিয়ালাইজ
-        emailjs.init('kFbZR_ZhMStIJ4AI5'); // এখানে 'your_user_id' আপনার EmailJS অ্যাকাউন্টের user ID হবে
-        
-        // ফর্ম সাবমিট হলে
-        document.getElementById('contactForm').addEventListener('submit', function(event) {
-            event.preventDefault();
-            
-            // ইনপুট ফিল্ড থেকে ডেটা সংগ্রহ
-            const name = document.getElementById('name');
-            const email = document.getElementById('email');
-            const subject = document.getElementById('subject');
-            const message = document.getElementById('message');
-            
-            // EmailJS মাধ্যমে ইমেইল পাঠানো
-            emailjs.sendForm('service_kb', 'template_2k4a0pc', this)
-            .then(function(response) {
-                console.log('Success:', response);
-                var msg = document.getElementById('successMessage');
-                alert("Could you please check your email inbox?\nI will reach out to you very soon.");
-                msg.textContent = 'Form Submitted Successfully!'; 
-                msg.style.color = '#4CAF50'; 
-                msg.style.fontWeight = "bold";
-                name.value = '';
-                email.value = "";
-                subject.value = "";
-                message.value = "";
-            }, function(error) {
-                console.log('Error:', error);
+    <script type="text/javascript">
+        (function () {
+            var form = document.getElementById('contactForm');
+            var messageBox = document.getElementById('successMessage');
+
+            if (!form) {
+                return;
+            }
+
+            function showMessage(message, type) {
+                if (!messageBox) {
+                    return;
+                }
+                messageBox.textContent = message;
+                messageBox.className = 'form-feedback ' + type;
+            }
+
+            // Clear custom validation messages as soon as the visitor edits a field.
+            form.addEventListener('input', function (event) {
+                if (event.target && typeof event.target.setCustomValidity === 'function') {
+                    event.target.setCustomValidity('');
+                }
+                if (messageBox) {
+                    messageBox.textContent = '';
+                    messageBox.className = 'form-feedback';
+                }
             });
-        });
+
+            form.addEventListener('submit', function (event) {
+                event.preventDefault();
+
+                var submitButton = form.querySelector('button[type="submit"]');
+                var originalButtonText = submitButton ? submitButton.innerHTML : '';
+                var requiredFields = form.querySelectorAll('[required]');
+                var i;
+
+                // Reject empty values and values containing only spaces.
+                for (i = 0; i < requiredFields.length; i++) {
+                    requiredFields[i].setCustomValidity('');
+                    if (!requiredFields[i].value.replace(/^\s+|\s+$/g, '')) {
+                        requiredFields[i].setCustomValidity('Please complete this field.');
+                    }
+                }
+
+                // Also applies native type=email, minlength and maxlength validation.
+                if (!form.checkValidity()) {
+                    form.reportValidity();
+                    showMessage('Please check the highlighted fields and try again.', 'error');
+                    return;
+                }
+
+                if (typeof emailjs === 'undefined' || !emailjs.sendForm) {
+                    showMessage('The email service is currently unavailable. Please try again later.', 'error');
+                    return;
+                }
+
+                if (submitButton) {
+                    submitButton.disabled = true;
+                    submitButton.innerHTML = 'Sending...';
+                }
+                showMessage('Sending your message...', 'loading');
+
+                emailjs.sendForm('service_new', 'template_2k4a0pc', form)
+                    .then(function (response) {
+                        console.log('EmailJS success:', response);
+                        form.reset();
+                        showMessage('Thank you! Your message has been sent successfully. I will get back to you soon.', 'success');
+                    })
+                    .catch(function (error) {
+                        console.error('EmailJS error:', error);
+                        showMessage('Sorry, your message could not be sent. Please try again later or contact me directly by email.', 'error');
+                    })
+                    .then(function () {
+                        if (submitButton) {
+                            submitButton.disabled = false;
+                            submitButton.innerHTML = originalButtonText;
+                        }
+                    });
+            });
+        })();
     </script>
     
 </body>
