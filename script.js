@@ -114,60 +114,24 @@
     reveals.forEach(function (el) { el.classList.add('in'); });
   }
 
-  /* ---------- Reviews slider ---------- */
-  var track = doc.getElementById('reviews');
-  var bar = doc.getElementById('revBar');
-  function step() {
-    var item = track.querySelector('.review');
-    return item ? item.getBoundingClientRect().width + 20 : 300;
-  }
-  function updateBar() {
-    if (!bar || !track) return;
-    var max = track.scrollWidth - track.clientWidth;
-    var visible = track.clientWidth / track.scrollWidth;
-    var pos = max > 0 ? track.scrollLeft / max : 0;
-    bar.style.width = (visible * 100) + '%';
-    bar.style.left = (pos * (1 - visible) * 100) + '%';
-  }
-  function slide(dir) {
-    var max = track.scrollWidth - track.clientWidth - 2;
-    var behavior = reduceMotion ? 'auto' : 'smooth';
-    if (dir > 0 && track.scrollLeft >= max) {
-      track.scrollTo({ left: 0, behavior: behavior });
-    } else if (dir < 0 && track.scrollLeft <= 2) {
-      track.scrollTo({ left: track.scrollWidth, behavior: behavior });
-    } else {
-      track.scrollBy({ left: dir * step(), behavior: behavior });
-    }
-  }
-  if (track) {
-    var prev = doc.getElementById('revPrev');
-    var next = doc.getElementById('revNext');
-    if (prev) prev.addEventListener('click', function () { slide(-1); stopAuto(); });
-    if (next) next.addEventListener('click', function () { slide(1); stopAuto(); });
-    track.addEventListener('scroll', updateBar, { passive: true });
-    window.addEventListener('resize', updateBar);
-    updateBar();
-
-    // Gentle autoplay that pauses on hover/focus/touch and stops after manual use.
-    var auto = null;
-    function startAuto() {
-      if (reduceMotion || auto) return;
-      auto = setInterval(function () { slide(1); }, 4000);
-    }
-    function pauseAuto() { clearInterval(auto); auto = null; }
-    var stopped = false;
-    function stopAuto() { stopped = true; pauseAuto(); }
-    track.addEventListener('mouseenter', pauseAuto);
-    track.addEventListener('mouseleave', function () { if (!stopped) startAuto(); });
-    track.addEventListener('focusin', pauseAuto);
-    track.addEventListener('touchstart', stopAuto, { passive: true });
-    if ('IntersectionObserver' in window) {
-      new IntersectionObserver(function (entries) {
-        entries.forEach(function (e) {
-          if (e.isIntersecting && !stopped) startAuto(); else pauseAuto();
-        });
-      }, { threshold: 0.3 }).observe(track);
+  /* ---------- Review wall: hover zoom + show more ---------- */
+  var wall = doc.getElementById('reviewWall');
+  if (wall) {
+    // Zoom follows the cursor so visitors can read the part they point at.
+    wall.addEventListener('mousemove', function (e) {
+      var img = e.target.closest('.review-zoom');
+      if (!img) return;
+      var r = img.getBoundingClientRect();
+      img.firstElementChild.style.setProperty('--zx', ((e.clientX - r.left) / r.width * 100) + '%');
+      img.firstElementChild.style.setProperty('--zy', ((e.clientY - r.top) / r.height * 100) + '%');
+    });
+    var more = doc.getElementById('wallMore');
+    if (more) {
+      more.addEventListener('click', function () {
+        wall.classList.remove('collapsed');
+        more.setAttribute('aria-expanded', 'true');
+        more.parentElement.hidden = true;
+      });
     }
   }
 
