@@ -70,8 +70,10 @@
   var typingEl = doc.getElementById('typing');
   var phrases = [
     "I'm a Full-time Freelancer",
-    "I'm a Level 2 Seller on Fiverr",
+    "I'm a Top Rated Nominated Seller on Fiverr",
+    "400+ Orders Completed on Fiverr",
     "I'm a Web Analytics Expert",
+    "My expertise in ChatGPT Ads OpenAI Pixel Tracking",
     "My expertise in Facebook Pixel Setup",
     "My expertise in Conversion API Setup",
     "My expertise in Google Analytics 4 Setup",
